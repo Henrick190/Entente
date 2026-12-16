@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+@import "@fontsource-variable/geist";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 
   --color-background: #F5F7F5;
   --color-surface: #FFFFFF;

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Logo } from '../components/Logo'
 import { NegotiationDemo } from '../landing/NegotiationDemo'
 
 const STEPS = [
@@ -30,7 +31,7 @@ export function HomePage() {
   return (
     <div className="mx-auto flex min-h-svh max-w-280 flex-col px-6">
       <header className="flex items-center justify-between gap-4 py-8">
-        <span className="text-xl font-medium">Entente</span>
+        <Logo />
         <Link to="/connexion" className={QUIET_LINK_CLASS}>
           Se connecter
         </Link>

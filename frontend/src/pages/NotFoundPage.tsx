@@ -1,12 +1,16 @@
 import { Link } from 'react-router'
+import { SplitLayout } from '../components/SplitLayout'
+import { PRIMARY_BUTTON_CLASS } from '../components/buttonStyles'
 
 export function NotFoundPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="text-4xl font-medium tracking-tight">Page introuvable</h1>
-      <Link to="/" className="mt-4 inline-block text-primary hover:text-primary-hover">
+    <SplitLayout
+      title="Page introuvable"
+      intro="Vérifiez l’adresse. Si un prestataire vous a donné ce lien, demandez-lui de vous le renvoyer."
+    >
+      <Link to="/" className={`${PRIMARY_BUTTON_CLASS} w-full`}>
         Retour à l’accueil
       </Link>
-    </main>
+    </SplitLayout>
   )
 }

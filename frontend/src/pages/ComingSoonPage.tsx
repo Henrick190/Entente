@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { SplitLayout } from '../components/SplitLayout'
+import { SECONDARY_BUTTON_CLASS } from '../components/buttonStyles'
 
 interface ComingSoonPageProps {
   title: string
@@ -6,12 +8,10 @@ interface ComingSoonPageProps {
 
 export function ComingSoonPage({ title }: ComingSoonPageProps) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="text-4xl font-medium tracking-tight">{title}</h1>
-      <p className="mt-4 text-ink-muted">Page en construction.</p>
-      <Link to="/" className="mt-4 inline-block text-primary hover:text-primary-hover">
+    <SplitLayout title={title} intro="Cette page est en cours de rédaction.">
+      <Link to="/" className={`${SECONDARY_BUTTON_CLASS} w-full`}>
         Retour à l’accueil
       </Link>
-    </main>
+    </SplitLayout>
   )
 }

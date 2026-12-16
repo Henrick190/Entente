@@ -4,7 +4,7 @@ Guide pour travailler sur ce projet. À lire avant toute modification.
 
 ## Le projet
 
-App de prise de rendez-vous avec **négociation automatique du créneau** (nom à définir).
+**Entente** est une app de prise de rendez-vous avec **négociation automatique du créneau**.
 
 - Chaque prestataire a une page publique accessible par un lien perso (`/:slug`), sur le principe d'un Linktree.
 - Le client choisit un créneau libre. Le prestataire accepte ou refuse.
@@ -34,7 +34,7 @@ Frontend et backend sont dans **un seul dépôt**, dans les dossiers `frontend/`
 
 ## Périmètre V1
 
-1. Compte prestataire et page publique (`/:slug`).
+1. Compte prestataire (inscription, connexion, gestion et suppression du compte) et page publique (`/:slug`).
 2. Disponibilités hebdomadaires et créneaux bloqués ponctuels, découpés en créneaux selon la durée du RDV.
 3. Réservation par le client, avec blocage temporaire du créneau.
 4. Négociation : accepter, refuser, contre-proposition calculée par l'algorithme.
@@ -65,6 +65,33 @@ Hors V1 (ne pas coder sans demande) : synchro Google Calendar / Outlook, notific
 - Toute transition passe par une seule fonction de service qui vérifie qu'elle est autorisée. Pas de changement de statut ailleurs.
 - Après **3 contre-propositions refusées**, proposer plusieurs créneaux au choix au lieu d'une nouvelle contre-proposition.
 
+### Adresse de la page (`/:slug`)
+Le prestataire peut changer l'adresse de sa page. Le problème : ses liens déjà partagés (réseaux, cartes de visite) cesseraient de marcher, et quelqu'un d'autre pourrait reprendre l'ancienne adresse et recevoir ses clients. La solution :
+
+- **Une adresse utilisée n'est jamais réattribuée.** Une table `provider_slugs` garde toutes les adresses, actuelles et anciennes. `slug` y est unique **au niveau de la base de données**, et un index unique partiel garantit une seule adresse actuelle par prestataire.
+- **Les anciennes adresses redirigent** vers l'adresse actuelle. L'API renvoie toujours l'adresse actuelle ; le frontend remplace l'URL.
+- **Un changement tous les 30 jours au maximum**, vérifié côté backend. Le prestataire peut reprendre une de ses anciennes adresses.
+- **Le slug est aussi le nom d'utilisateur** pour se connecter. Après un changement, seul le nouveau permet de se connecter : une ancienne adresse redirige les clients, mais ne sert plus d'identifiant. L'e-mail marche toujours. L'interface doit le dire partout où on choisit ce nom.
+- **Confirmation d'identité** avant le changement : mot de passe, ou nouvelle connexion Google si le compte n'a pas de mot de passe.
+- **E-mail d'alerte** au prestataire après chaque changement.
+- **Changement atomique** : ancienne et nouvelle adresse sont mises à jour dans une même transaction. Si deux personnes demandent la même adresse, c'est la contrainte d'unicité qui tranche.
+- **Adresses réservées** : aucun slug ne peut masquer une page du site (`connexion`, `compte`...). Toute nouvelle route à la racine doit être ajoutée à `RESERVED_SLUGS` ; un test le vérifie.
+- Format : 3 à 30 caractères, minuscules sans accent, chiffres et tirets. Normaliser et valider côté backend aussi.
+- **Ne jamais utiliser le slug comme référence** : les demandes et les RDV pointent vers l'identifiant du prestataire, et le lien client repose sur son token.
+- Après la suppression d'un compte, ses adresses restent bloquées, mais sans lien avec la personne (RGPD).
+
+### Mots de passe
+On mise sur la longueur et le refus des mots de passe devinables, sans imposer majuscule, chiffre ou symbole : ces règles mènent à « Motdepasse1! ».
+
+- 12 caractères au minimum, 128 au maximum. Tous les caractères sont acceptés, espaces compris.
+- Refusés : ceux qui contiennent le nom ou l'e-mail, les mots de passe courants, les suites et les répétitions (`src/auth/passwordRules.ts`).
+- **Le backend refait toutes ces vérifications** : celles du frontend servent seulement à guider.
+- Le backend refuse aussi les mots de passe déjà présents dans des fuites de données (plugin « Have I Been Pwned » de Better Auth, qui n'envoie que le début de l'empreinte).
+- Ces règles s'appliquent à la création et au changement, **jamais à la connexion**.
+- Nombre d'essais de connexion limité par compte et par adresse IP.
+- Après un changement de mot de passe : déconnecter les autres appareils et prévenir par e-mail.
+- Ne jamais enregistrer ni journaliser un mot de passe en clair.
+
 ### Dates et fuseaux horaires
 - Tout est stocké en **UTC** (`timestamptz`).
 - L'affichage se fait dans le fuseau de chaque utilisateur (France, US, Antilles).
@@ -84,9 +111,9 @@ Hors V1 (ne pas coder sans demande) : synchro Google Calendar / Outlook, notific
 
 Couleurs « Forêt », police unique Geist. Tous les tokens sont définis dans `src/index.css` via `@theme` (Tailwind v4). Ne jamais utiliser de couleur ou de police en dur dans les composants : toujours passer par ces tokens.
 
-### Police (Google Fonts)
+### Police
 
-Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le token `font-sans` appliqué sur `body`. Ne pas en ajouter d'autre, ni pour les titres ni pour les horaires.
+Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le token `font-sans` appliqué sur `body`. Ne pas en ajouter d'autre, ni pour les titres ni pour les horaires. Elle est hébergée dans le projet (paquet `@fontsource-variable/geist`) : ne pas la charger depuis Google Fonts, qui recevrait l'adresse IP des visiteurs (RGPD).
 
 | Usage | Style |
 | --- | --- |
@@ -94,6 +121,15 @@ Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le toke
 | Texte, formulaires | `font-normal` |
 | Boutons, libellés | `font-medium` |
 | Horaires et dates | `tabular-nums` (chiffres alignés dans le calendrier) |
+
+### Logo
+
+Le mot coupé en deux lignes, « ent » (`ink`) au-dessus de « ente » (`primary`) : deux personnes qui disent la même chose.
+
+- Dans l'app : toujours passer par le composant `src/components/Logo.tsx`.
+- Hors de l'app (réseaux sociaux, impression) : `public/logo.svg`, en tracés.
+- Sous 40 px de haut environ, le mot devient illisible : utiliser le « e » blanc sur carré vert (`public/favicon.svg`).
+- Ne pas changer ses couleurs, ni l'écrire sur une seule ligne. Dans les phrases, écrire « Entente ».
 
 ### Couleurs
 
@@ -121,11 +157,11 @@ Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le toke
 ### Config `src/index.css`
 
 ```css
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+@import "@fontsource-variable/geist";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 
   --color-background: #F5F7F5;
   --color-surface: #FFFFFF;
