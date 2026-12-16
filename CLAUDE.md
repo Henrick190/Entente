@@ -82,15 +82,18 @@ Hors V1 (ne pas coder sans demande) : synchro Google Calendar / Outlook, notific
 
 ## Direction artistique (frontend)
 
-Couleurs « Forêt », polices « Terre ». Tous les tokens sont définis dans `src/index.css` via `@theme` (Tailwind v4). Ne jamais utiliser de couleur ou de police en dur dans les composants : toujours passer par ces tokens.
+Couleurs « Forêt », police unique Geist. Tous les tokens sont définis dans `src/index.css` via `@theme` (Tailwind v4). Ne jamais utiliser de couleur ou de police en dur dans les composants : toujours passer par ces tokens.
 
-### Polices (Google Fonts)
+### Police (Google Fonts)
 
-| Token | Police | Usage |
-| --- | --- | --- |
-| `font-display` | Fraunces (400, 500, 600) | Titres uniquement : nom du prestataire, titres de pages et de cartes |
-| `font-sans` | Geist (400, 500, 600) | Tout le reste du texte, boutons, formulaires |
-| `font-mono` | Geist Mono (400, 500) | Horaires et dates (chiffres alignés dans le calendrier) |
+Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le token `font-sans` appliqué sur `body`. Ne pas en ajouter d'autre, ni pour les titres ni pour les horaires.
+
+| Usage | Style |
+| --- | --- |
+| Titres | `font-semibold tracking-tight` : la hiérarchie vient de la taille et de la graisse |
+| Texte, formulaires | `font-normal` |
+| Boutons, libellés | `font-medium` |
+| Horaires et dates | `tabular-nums` (chiffres alignés dans le calendrier) |
 
 ### Couleurs
 
@@ -118,13 +121,11 @@ Couleurs « Forêt », polices « Terre ». Tous les tokens sont définis dans `
 ### Config `src/index.css`
 
 ```css
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --color-background: #F5F7F5;
   --color-surface: #FFFFFF;
