@@ -90,7 +90,7 @@ Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le toke
 
 | Usage | Style |
 | --- | --- |
-| Titres | `font-semibold tracking-tight` : la hiérarchie vient de la taille et de la graisse |
+| Titres | `font-medium tracking-tight` : la hiérarchie vient de la taille et de la graisse |
 | Texte, formulaires | `font-normal` |
 | Boutons, libellés | `font-medium` |
 | Horaires et dates | `tabular-nums` (chiffres alignés dans le calendrier) |
@@ -147,6 +147,17 @@ Une seule police dans toute l'interface : **Geist** (400, 500, 600), via le toke
   --color-refused-text: #791F1F;
   --color-expired-bg: #EFEFEF;
   --color-expired-text: #444444;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 400ms var(--ease-soft) both;
+  --animate-fade: fade 400ms var(--ease-soft) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
 }
 
 body {

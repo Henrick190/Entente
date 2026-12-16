@@ -24,6 +24,17 @@
   --color-refused-text: #791F1F;
   --color-expired-bg: #EFEFEF;
   --color-expired-text: #444444;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 400ms var(--ease-soft) both;
+  --animate-fade: fade 400ms var(--ease-soft) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
 }
 
 body {
