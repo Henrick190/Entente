@@ -25,7 +25,7 @@ Le cahier des charges complet de la V1 est dans le doc du projet. Ne rien ajoute
 | IA | LLM gratuit (Groq) pour lire les préférences |
 | Tâches planifiées | `@nestjs/schedule` |
 
-Frontend et backend sont dans **deux dépôts séparés**. Ce fichier s'applique aux deux ; les sections propres à un dépôt le précisent.
+Frontend et backend sont dans **un seul dépôt**, dans les dossiers `frontend/` et `backend/`. Chacun a son propre `package.json` : lancer les commandes npm depuis le dossier concerné. Ce fichier s'applique aux deux ; les sections propres à une partie le précisent.
 
 ## Utilisateurs
 
@@ -72,7 +72,7 @@ Hors V1 (ne pas coder sans demande) : synchro Google Calendar / Outlook, notific
 
 ## Conventions de code
 
-- TypeScript strict dans les deux dépôts. Pas de `any`.
+- TypeScript strict dans le frontend et le backend. Pas de `any`.
 - Backend : un module NestJS par domaine (`auth`, `providers`, `availability`, `bookings`, `negotiation`, `preferences`, `mail`).
 - Validation des entrées avec des DTO (`class-validator`) côté backend.
 - La logique de calcul des créneaux est isolée dans des fonctions pures, faciles à tester.
